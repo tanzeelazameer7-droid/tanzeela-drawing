@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Drawing App</title>
+
+<style>
+    body{
+        margin:0;
+        padding:0;
+        font-family:Arial, sans-serif;
+        background:#f0f0f0;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+    }
+
+    h1{
+        margin-top:20px;
+    }
+
+    .toolbar{
+        margin:15px;
+        display:flex;
+        gap:15px;
+        align-items:center;
+    }
+
+    canvas{
+        border:3px solid black;
+        background:white;
+        cursor:crosshair;
+    }
+
+    button{
+        padding:8px 15px;
+        border:none;
+        background:#333;
+        color:white;
+        border-radius:5px;
+        cursor:pointer;
+    }
+
+    button:hover{
+        background:#555;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Interactive Drawing Application</h1>
+
+<div class="toolbar">
+    <label>
+        Brush Color:
+        <input type="color" id="colorPicker">
+    </label>
+
+    <label>
+        Brush Size:
+        <input type="range" id="brushSize" min="1" max="20" value="5">
+    </label>
+
+    <button id="clearBtn">Clear Screen</button>
+</div>
+
+<canvas id="drawingCanvas" width="800" height="500"></canvas>
+
+<script>
+    const canvas = document.getElementById("drawingCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const colorPicker = document.getElementById("colorPicker");
+    const brushSize = document.getElementById("brushSize");
+    const clearBtn = document.getElementById("clearBtn");
+
+    let drawing = false;
+
+    // Start Drawing
+    canvas.addEventListener("mousedown", (e) => {
+        drawing = true;
+        draw(e);
+    });
+
+    // Stop Drawing
+    canvas.addEventListener("mouseup", () => {
+        drawing = false;
+        ctx.beginPath();
+    });
+
+    // Draw while moving mouse
+    canvas.addEventListener("mousemove", draw);
+
+    function draw(e){
+        if(!drawing) return;
+
+        ctx.lineWidth = brushSize.value;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = colorPicker.value;
+
+        ctx.lineTo(e.offsetX, e.offsetY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(e.offsetX, e.offsetY);
+    }
+
+    // Clear Canvas
+    clearBtn.addEventListener("click", () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+</script>
+
+</body>
+</html>
